@@ -1,68 +1,83 @@
 package pl.pomocnik;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.LightLayer;
 
 public final class Hud {
+    private static final long START = System.currentTimeMillis();
     private static final EquipmentSlot[] ARMOR = {
-            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-    private static final EquipmentSlot[] ALL = {
-            EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND,
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null) return;
+        var player = mc.player;
+        if (player == null || mc.level == null) return;
         int y = 6;
+        var pos = player.blockPosition();
         if (Feature.COORDS.active()) {
-            String dir = switch (mc.player.getDirection()) {
-                case NORTH -> "północ";
-                case SOUTH -> "południe";
-                case EAST -> "wschód";
-                case WEST -> "zachód";
-                default -> "";
-            };
-            var p = mc.player.blockPosition();
-            y = line(g, "XYZ: " + p.getX() + " " + p.getY() + " " + p.getZ() + " (" + dir + ")", y);
+            y = line(g, "XYZ: " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
+                    + " [" + player.getDirection().getName() + "]", y);
         }
         if (Feature.FPS.active()) y = line(g, "FPS: " + mc.getFps(), y);
+        if (Feature.PING.active() && mc.getConnection() != null) {
+            var info = mc.getConnection().getPlayerInfo(player.getUUID());
+            if (info != null) y = line(g, "Ping: " + info.getLatency() + " ms", y);
+        }
+        long time = mc.level.getDayTime();
         if (Feature.CLOCK.active()) {
-            long t = (mc.level.getDayTime() + 6000) % 24000;
-            y = line(g, String.format("Godzina: %02d:%02d", t / 1000, (t % 1000) * 60 / 1000), y);
+            long t = (time + 6000) % 24000;
+            y = line(g, String.format("W grze: %02d:%02d", t / 1000, (t % 1000) * 60 / 1000), y);
+        }
+        if (Feature.DAY.active()) y = line(g, "Dzień: " + (time / 24000 + 1), y);
+        if (Feature.REAL_TIME.active()) {
+            y = line(g, "Godzina: " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")), y);
+        }
+        if (Feature.SESSION.active()) {
+            y = line(g, "Grasz: " + (System.currentTimeMillis() - START) / 60000 + " min", y);
         }
         if (Feature.LIGHT.active()) {
-            y = line(g, "Światło (blok): " + mc.level.getBrightness(
-                    net.minecraft.world.level.LightLayer.BLOCK, mc.player.blockPosition()), y);
+            y = line(g, "Światło: " + mc.level.getBrightness(LightLayer.BLOCK, pos), y);
+        }
+        if (Feature.SPEED.active()) {
+            double dx = player.getX() - player.xo;
+            double dz = player.getZ() - player.zo;
+            y = line(g, String.format("Prędkość: %.1f bl./s", Math.sqrt(dx * dx + dz * dz) * 20), y);
         }
         if (Feature.ARMOR.active()) {
-            for (EquipmentSlot slot : ARMOR) {
-                ItemStack s = mc.player.getItemBySlot(slot);
-                if (s.isEmpty() || !s.isDamageableItem()) continue;
-                g.renderItem(s, 6, y);
-                line(g, (s.getMaxDamage() - s.getDamageValue()) + "/" + s.getMaxDamage(), 26, y + 4);
-                y += 18;
-            }
+            for (EquipmentSlot slot : ARMOR) y = item(g, player.getItemBySlot(slot), y);
         }
-        // tylko byt pod celownikiem: bez patrzenia przez ściany
-        if (Feature.TARGET_INFO.active() && mc.crosshairPickEntity instanceof LivingEntity target
-                && !target.isInvisibleTo(mc.player)) {
-            int x = g.guiWidth() / 2 - 54;
-            String hp = String.format("%s  ❤ %.1f / %.1f", target.getName().getString(),
-                    (target.getHealth() + target.getAbsorptionAmount()) / 2, target.getMaxHealth() / 2);
-            g.drawCenteredString(mc.font, hp, g.guiWidth() / 2, 20, 0xFFFF5555);
-            for (EquipmentSlot slot : ALL) {
-                ItemStack s = target.getItemBySlot(slot);
-                if (!s.isEmpty()) {
-                    g.renderItem(s, x, 32);
-                    g.renderItemDecorations(mc.font, s, x, 32);
-                }
-                x += 18;
-            }
+        if (Feature.HAND.active()) y = item(g, player.getMainHandItem(), y);
+        if (Feature.ARROWS.active()) {
+            g.renderItem(new ItemStack(Items.ARROW), 6, y);
+            line(g, "x " + player.getInventory().countItem(Items.ARROW), 26, y + 4);
         }
+        if (Feature.KEYS.active()) {
+            int x = g.guiWidth() - 66;
+            key(g, mc.options.keyUp, "W", x + 20, 6);
+            key(g, mc.options.keyLeft, "A", x, 26);
+            key(g, mc.options.keyDown, "S", x + 20, 26);
+            key(g, mc.options.keyRight, "D", x + 40, 26);
+        }
+    }
+
+    private static void key(GuiGraphics g, KeyMapping key, String name, int x, int y) {
+        g.fill(x, y, x + 18, y + 18, key.isDown() ? 0xCC55FF55 : 0x88000000);
+        g.drawCenteredString(Minecraft.getInstance().font, name, x + 9, y + 5, 0xFFFFFFFF);
+    }
+
+    private static int item(GuiGraphics g, ItemStack s, int y) {
+        if (s.isEmpty() || !s.isDamageableItem()) return y;
+        g.renderItem(s, 6, y);
+        line(g, (s.getMaxDamage() - s.getDamageValue()) + "/" + s.getMaxDamage(), 26, y + 4);
+        return y + 18;
     }
 
     private static int line(GuiGraphics g, String text, int y) {

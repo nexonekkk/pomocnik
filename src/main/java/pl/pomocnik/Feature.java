@@ -1,23 +1,34 @@
 package pl.pomocnik;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+
 public enum Feature {
-    NIGHT_VISION("Widzenie w ciemności", true),
-    TARGET_INFO("Serca i ekwipunek celu", true),
-    COORDS("Współrzędne i kierunek", false),
-    FPS("Licznik FPS", false),
-    CLOCK("Zegar świata", false),
-    LIGHT("Poziom światła", false),
-    ARMOR("Wytrzymałość mojej zbroi", false);
+    NIGHT_VISION("Noktowizor", Items.GOLDEN_CARROT),
+    COORDS("Współrzędne", Items.FILLED_MAP),
+    FPS("Licznik FPS", Items.REDSTONE),
+    PING("Ping", Items.ENDER_PEARL),
+    CLOCK("Czas w grze", Items.CLOCK),
+    DAY("Numer dnia", Items.SUNFLOWER),
+    REAL_TIME("Prawdziwy czas", Items.PAPER),
+    SESSION("Czas sesji", Items.SAND),
+    LIGHT("Poziom światła", Items.TORCH),
+    SPEED("Prędkość", Items.FEATHER),
+    ARMOR("Moja zbroja", Items.IRON_CHESTPLATE),
+    HAND("Trwałość w ręce", Items.DIAMOND_PICKAXE),
+    ARROWS("Liczba strzał", Items.ARROW),
+    KEYS("Klawisze WASD", Items.LEVER);
 
     public final String label;
-    public final boolean ownWorldOnly;
+    public final Item icon;
     public boolean enabled;
 
-    Feature(String label, boolean ownWorldOnly) {
+    Feature(String label, Item icon) {
         this.label = label;
-        this.ownWorldOnly = ownWorldOnly;
+        this.icon = icon;
     }
 
-    public boolean allowed() { return !ownWorldOnly || Pomocnik.ownWorld(); }
+    // noktowizor daje przewagę, więc tylko we własnym świecie
+    public boolean allowed() { return this != NIGHT_VISION || Pomocnik.ownWorld(); }
     public boolean active() { return enabled && allowed(); }
 }
