@@ -55,7 +55,8 @@ public class Pomocnik implements ClientModInitializer {
         MobEffectInstance current = mc.player.getEffect(MobEffects.NIGHT_VISION);
         // nasz efekt rozpoznajemy po nieskończonym czasie i braku cząsteczek
         boolean ours = current != null && current.isInfiniteDuration() && !current.isVisible();
-        boolean wanted = Feature.NIGHT_VISION.active();
+        // mocniejsza jasność tylko we własnym świecie; na serwerach zostaje suwak 100%
+        boolean wanted = Feature.NIGHT_VISION.active() || (Feature.BRIGHT.enabled && ownWorld());
         if (wanted && current == null) {
             mc.player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,
                     MobEffectInstance.INFINITE_DURATION, 0, false, false, false));

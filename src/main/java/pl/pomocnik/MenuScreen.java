@@ -20,6 +20,10 @@ public class MenuScreen extends Screen {
         for (Feature f : Feature.values()) {
             int i = f.ordinal();
             Button b = Button.builder(text(f), btn -> {
+                if (f == Feature.WAYPOINT) {
+                    minecraft.setScreen(new WaypointScreen());
+                    return;
+                }
                 f.enabled = !f.enabled;
                 btn.setMessage(text(f));
             }).bounds(columnX(i), 30 + (i / 3) * 20, 104, 18).build();
@@ -33,7 +37,7 @@ public class MenuScreen extends Screen {
     private int columnX(int i) { return width / 2 - 158 + (i % 3) * 106; }
 
     private static Component text(Feature f) {
-        String mark = !f.allowed() ? "§7✖ " : f.enabled ? "§a✔ " : "§c○ ";
+        String mark = f == Feature.WAYPOINT ? "§e➤ " : !f.allowed() ? "§7✖ " : f.enabled ? "§a✔ " : "§c○ ";
         return Component.literal("    " + mark + "§r" + f.label);
     }
 

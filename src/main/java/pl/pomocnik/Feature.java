@@ -5,7 +5,7 @@ import net.minecraft.world.item.Items;
 
 public enum Feature {
     NIGHT_VISION("Noktowizor", Items.GOLDEN_CARROT),
-    BRIGHT("Jasność 100%", Items.GLOWSTONE),
+    BRIGHT("Jasność", Items.GLOWSTONE),
     COORDS("Współrzędne", Items.FILLED_MAP),
     FPS("Licznik FPS", Items.REDSTONE),
     PING("Ping", Items.ENDER_PEARL),
@@ -28,7 +28,7 @@ public enum Feature {
     TOTEMS("Totemy", Items.TOTEM_OF_UNDYING),
     PLAYERS("Gracze online", Items.PLAYER_HEAD),
     EFFECTS("Efekty", Items.POTION),
-    DISTANCE("Dystans", Items.COMPASS);
+    WAYPOINT("Znacznik", Items.COMPASS);
 
     public final String label;
     public final Item icon;
