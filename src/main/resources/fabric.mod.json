@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "pomocnik",
+  "version": "1.0.0",
+  "name": "Pomocnik",
+  "description": "Menu pomocnicze otwierane klawiszami O + P.",
+  "environment": "client",
+  "entrypoints": { "client": ["pl.pomocnik.Pomocnik"] },
+  "depends": { "fabricloader": ">=0.18.1", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}

@@ -1,0 +1,53 @@
+package pl.pomocnik;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import org.lwjgl.glfw.GLFW;
+
+public class Pomocnik implements ClientModInitializer {
+    private boolean comboWasDown;
+
+    @Override
+    public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("pomocnik", "hud"), Hud::render);
+    }
+
+    /** Funkcje dające przewagę działają tylko we własnym świecie (także udostępnionym w LAN). */
+    public static boolean ownWorld() {
+        return Minecraft.getInstance().hasSingleplayerServer();
+    }
+
+    private void tick(Minecraft mc) {
+        boolean combo = InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_O)
+                && InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_P);
+        // P otwiera domyślnie ekran interakcji społecznych, więc go też zastępujemy
+        if (combo && !comboWasDown && mc.player != null
+                && (mc.screen == null || mc.screen instanceof SocialInteractionsScreen)) {
+            mc.setScreen(new MenuScreen());
+        }
+        comboWasDown = combo;
+        nightVision(mc);
+    }
+
+    private void nightVision(Minecraft mc) {
+        if (mc.player == null) return;
+        MobEffectInstance current = mc.player.getEffect(MobEffects.NIGHT_VISION);
+        // nasz efekt rozpoznajemy po nieskończonym czasie i braku cząsteczek
+        boolean ours = current != null && current.isInfiniteDuration() && !current.isVisible();
+        boolean wanted = Feature.NIGHT_VISION.active();
+        if (wanted && current == null) {
+            mc.player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,
+                    MobEffectInstance.INFINITE_DURATION, 0, false, false, false));
+        } else if (!wanted && ours) {
+            mc.player.removeEffect(MobEffects.NIGHT_VISION);
+        }
+    }
+}
