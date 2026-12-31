@@ -5,6 +5,7 @@ import net.minecraft.world.item.Items;
 
 public enum Feature {
     NIGHT_VISION("Noktowizor", Items.GOLDEN_CARROT),
+    BRIGHT("Jasność 100%", Items.GLOWSTONE),
     COORDS("Współrzędne", Items.FILLED_MAP),
     FPS("Licznik FPS", Items.REDSTONE),
     PING("Ping", Items.ENDER_PEARL),
@@ -17,7 +18,17 @@ public enum Feature {
     ARMOR("Moja zbroja", Items.IRON_CHESTPLATE),
     HAND("Trwałość w ręce", Items.DIAMOND_PICKAXE),
     ARROWS("Liczba strzał", Items.ARROW),
-    KEYS("Klawisze WASD", Items.LEVER);
+    KEYS("Klawisze WASD", Items.LEVER),
+    BIOME("Biom", Items.OAK_SAPLING),
+    DIMENSION("Wymiar", Items.OBSIDIAN),
+    NETHER_XYZ("XYZ Nether", Items.NETHERRACK),
+    XP("Poziom XP", Items.EXPERIENCE_BOTTLE),
+    FOOD("Głód", Items.COOKED_BEEF),
+    SLOTS("Wolne sloty", Items.CHEST),
+    TOTEMS("Totemy", Items.TOTEM_OF_UNDYING),
+    PLAYERS("Gracze online", Items.PLAYER_HEAD),
+    EFFECTS("Efekty", Items.POTION),
+    DISTANCE("Dystans", Items.COMPASS);
 
     public final String label;
     public final Item icon;

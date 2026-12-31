@@ -13,6 +13,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class Pomocnik implements ClientModInitializer {
     private boolean comboWasDown;
+    private Double oldGamma;
 
     @Override
     public void onInitializeClient() {
@@ -35,6 +36,18 @@ public class Pomocnik implements ClientModInitializer {
         }
         comboWasDown = combo;
         nightVision(mc);
+        brightness(mc);
+    }
+
+    // zwykły suwak jasności z ustawień gry, najwyżej 100%
+    private void brightness(Minecraft mc) {
+        if (Feature.BRIGHT.enabled && oldGamma == null) {
+            oldGamma = mc.options.gamma().get();
+            mc.options.gamma().set(1.0);
+        } else if (!Feature.BRIGHT.enabled && oldGamma != null) {
+            mc.options.gamma().set(oldGamma);
+            oldGamma = null;
+        }
     }
 
     private void nightVision(Minecraft mc) {

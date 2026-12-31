@@ -9,9 +9,11 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 
 public final class Hud {
+    private static net.minecraft.core.BlockPos start;
     private static final long START = System.currentTimeMillis();
     private static final EquipmentSlot[] ARMOR = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -50,6 +52,44 @@ public final class Hud {
             double dx = player.getX() - player.xo;
             double dz = player.getZ() - player.zo;
             y = line(g, String.format("Prędkość: %.1f bl./s", Math.sqrt(dx * dx + dz * dz) * 20), y);
+        }
+        if (Feature.BIOME.active()) {
+            y = line(g, "Biom: " + mc.level.getBiome(pos).getRegisteredName().replace("minecraft:", ""), y);
+        }
+        if (Feature.DIMENSION.active()) {
+            String dim = mc.level.dimension() == Level.NETHER ? "Nether"
+                    : mc.level.dimension() == Level.END ? "End" : "Zwykły świat";
+            y = line(g, "Wymiar: " + dim, y);
+        }
+        if (Feature.NETHER_XYZ.active()) {
+            boolean nether = mc.level.dimension() == Level.NETHER;
+            int x = nether ? pos.getX() * 8 : Math.floorDiv(pos.getX(), 8);
+            int z = nether ? pos.getZ() * 8 : Math.floorDiv(pos.getZ(), 8);
+            y = line(g, (nether ? "W zwykłym świecie: " : "W Netherze: ") + x + " " + z, y);
+        }
+        if (Feature.XP.active()) y = line(g, "Poziom XP: " + player.experienceLevel, y);
+        if (Feature.FOOD.active()) y = line(g, "Głód: " + player.getFoodData().getFoodLevel() + "/20", y);
+        if (Feature.SLOTS.active()) {
+            int free = 0;
+            for (int i = 0; i < 36; i++) if (player.getInventory().getItem(i).isEmpty()) free++;
+            y = line(g, "Wolne sloty: " + free, y);
+        }
+        if (Feature.TOTEMS.active()) {
+            y = line(g, "Totemy: " + player.getInventory().countItem(Items.TOTEM_OF_UNDYING), y);
+        }
+        if (Feature.PLAYERS.active() && mc.getConnection() != null) {
+            y = line(g, "Gracze online: " + mc.getConnection().getOnlinePlayers().size(), y);
+        }
+        if (Feature.EFFECTS.active()) {
+            for (var e : player.getActiveEffects()) {
+                String time2 = e.isInfiniteDuration() ? "∞" : e.getDuration() / 20 + " s";
+                y = line(g, e.getEffect().value().getDisplayName().getString() + ": " + time2, y);
+            }
+        }
+        if (!Feature.DISTANCE.enabled) start = null;
+        else {
+            if (start == null) start = pos;
+            y = line(g, String.format("Od punktu: %.0f bl.", Math.sqrt(pos.distSqr(start))), y);
         }
         if (Feature.ARMOR.active()) {
             for (EquipmentSlot slot : ARMOR) y = item(g, player.getItemBySlot(slot), y);
