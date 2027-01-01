@@ -7,6 +7,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
@@ -74,14 +75,15 @@ public final class Hud {
             put(g, Items.PLAYER_HEAD, "" + mc.getConnection().getOnlinePlayers().size());
         }
         if (Feature.EFFECTS.active()) {
+            int ey = g.guiHeight() / 2 - player.getActiveEffects().size() * 9;
             for (var e : player.getActiveEffects()) {
-                if (cy > g.guiHeight() - 60) { cy = 4; cx += 92; }
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(e.getEffect()), cx, cy, 16, 16);
+                g.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(e.getEffect()), 4, ey, 16, 16);
                 int sec = e.getDuration() / 20;
-                line(g, e.isInfiniteDuration() ? "∞" : String.format("%d:%02d", sec / 60, sec % 60), cx + 19, cy + 4);
-                cy += 18;
+                line(g, e.isInfiniteDuration() ? "∞" : String.format("%d:%02d", sec / 60, sec % 60), 23, ey + 4);
+                ey += 18;
             }
         }
+        if (Feature.SATURATION.active() && !player.isCreative() && !player.isSpectator()) saturation(g, player);
         for (Feature f : Feature.values()) {
             if (f.value != null && f.active()) put(g, f.icon, f.value.apply(mc));
         }
@@ -114,6 +116,22 @@ public final class Hud {
             key(g, mc.options.keyRight, "D", x + 40, 26);
         }
         waypoint(g, delta.getGameTimeDeltaPartialTick(true));
+    }
+
+    // złoty pasek nad głodem; wyżej, gdy widać bąbelki powietrza
+    private static void saturation(GuiGraphics g, net.minecraft.world.entity.player.Player player) {
+        float value = player.getFoodData().getSaturationLevel();
+        int y = g.guiHeight() - (player.getAirSupply() < player.getMaxAirSupply() ? 59 : 49);
+        for (int i = 0; i < 10; i++) {
+            int x = g.guiWidth() / 2 + 82 - i * 8;
+            icon(g, "hud/food_empty", x, y, 0xFFFFFFFF);
+            if (value >= i * 2 + 2) icon(g, "hud/food_full", x, y, 0xFFFFDD33);
+            else if (value > i * 2) icon(g, "hud/food_half", x, y, 0xFFFFDD33);
+        }
+    }
+
+    private static void icon(GuiGraphics g, String name, int x, int y, int color) {
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace(name), x, y, 9, 9, color);
     }
 
     private static void put(GuiGraphics g, Item icon, String value) {

@@ -32,10 +32,10 @@ public class Pomocnik implements ClientModInitializer {
             oldFov = null;
         }
     }
-    private Double oldGamma;
 
     @Override
     public void onInitializeClient() {
+        Feature.load();
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("pomocnik", "hud"), Hud::render);
     }
@@ -62,12 +62,14 @@ public class Pomocnik implements ClientModInitializer {
 
     // zwykły suwak jasności z ustawień gry, najwyżej 100%
     private void brightness(Minecraft mc) {
-        if (Feature.BRIGHT.enabled && oldGamma == null) {
-            oldGamma = mc.options.gamma().get();
+        if (Feature.BRIGHT.enabled && Feature.savedGamma == null) {
+            Feature.savedGamma = mc.options.gamma().get();
+            Feature.save();
             mc.options.gamma().set(1.0);
-        } else if (!Feature.BRIGHT.enabled && oldGamma != null) {
-            mc.options.gamma().set(oldGamma);
-            oldGamma = null;
+        } else if (!Feature.BRIGHT.enabled && Feature.savedGamma != null) {
+            mc.options.gamma().set(Feature.savedGamma);
+            Feature.savedGamma = null;
+            Feature.save();
         }
     }
 

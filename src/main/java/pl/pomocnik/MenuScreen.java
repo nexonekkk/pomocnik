@@ -44,6 +44,7 @@ public class MenuScreen extends Screen {
                     return;
                 }
                 f.enabled = !f.enabled;
+                Feature.save();
                 btn.setMessage(text(f));
             }).bounds(column(i), 42 + (i / 3) * 20, 104, 18).build();
             b.active = f.allowed();

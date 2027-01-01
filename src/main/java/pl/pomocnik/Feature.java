@@ -52,7 +52,7 @@ public enum Feature {
     HEALTH("Moje życie", Items.APPLE, mc -> "" + ((int) Math.ceil(mc.player.getHealth()))),
     DEFENSE("Punkty zbroi", Items.SHIELD, mc -> "" + (mc.player.getArmorValue())),
     AIR("Powietrze", Items.PUFFERFISH, mc -> "" + (Math.max(0, mc.player.getAirSupply() / 20))),
-    SATURATION("Nasycenie", Items.BREAD, mc -> "" + ((int) mc.player.getFoodData().getSaturationLevel())),
+    SATURATION("Pasek nasycenia", Items.BREAD),
     YAW("Obrót", Items.RECOVERY_COMPASS, mc -> "" + ((int) Mth.wrapDegrees(mc.player.getYRot()))),
     PITCH("Nachylenie", Items.SPECTRAL_ARROW, mc -> "" + ((int) mc.player.getXRot())),
     CHUNK("Chunk", Items.GRASS_BLOCK, mc -> "" + ((mc.player.blockPosition().getX() >> 4) + " " + (mc.player.blockPosition().getZ() >> 4))),
@@ -71,6 +71,34 @@ public enum Feature {
     Feature(String label, Item icon, Function<Minecraft, String> value) {
         this(label, icon);
         this.value = value;
+    }
+
+    private static java.nio.file.Path file() {
+        return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("pomocnik-ustawienia.properties");
+    }
+
+    /** Jasność gry sprzed włączenia przycisku, zapamiętana także po restarcie. */
+    public static Double savedGamma;
+
+    public static void load() {
+        var p = new java.util.Properties();
+        try (var in = java.nio.file.Files.newInputStream(file())) {
+            p.load(in);
+        } catch (java.io.IOException e) {
+            return;
+        }
+        for (Feature f : values()) f.enabled = Boolean.parseBoolean(p.getProperty(f.name()));
+        String gamma = p.getProperty("gamma");
+        if (gamma != null) savedGamma = Double.valueOf(gamma);
+    }
+
+    public static void save() {
+        var p = new java.util.Properties();
+        for (Feature f : values()) p.setProperty(f.name(), "" + f.enabled);
+        if (savedGamma != null) p.setProperty("gamma", "" + savedGamma);
+        try (var out = java.nio.file.Files.newOutputStream(file())) {
+            p.store(out, "Pomocnik");
+        } catch (java.io.IOException ignored) { }
     }
 
     // noktowizor daje przewagę, więc tylko we własnym świecie
