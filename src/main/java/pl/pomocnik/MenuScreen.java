@@ -43,6 +43,10 @@ public class MenuScreen extends Screen {
                     minecraft.setScreen(new WaypointScreen());
                     return;
                 }
+                if (f == Feature.PACKS) {
+                    minecraft.setScreen(new PackScreen());
+                    return;
+                }
                 f.enabled = !f.enabled;
                 Feature.save();
                 btn.setMessage(text(f));
@@ -62,7 +66,7 @@ public class MenuScreen extends Screen {
     private int column(int i) { return width / 2 - 158 + (i % 3) * 106; }
 
     private static Component text(Feature f) {
-        String mark = f == Feature.WAYPOINT ? "§e➤ " : !f.allowed() ? "§7✖ " : f.enabled ? "§a✔ " : "§c○ ";
+        String mark = (f == Feature.WAYPOINT || f == Feature.PACKS) ? "§e➤ " : !f.allowed() ? "§7✖ " : f.enabled ? "§a✔ " : "§c○ ";
         return Component.literal("    " + mark + "§r" + f.label);
     }
 

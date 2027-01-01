@@ -32,6 +32,7 @@ public enum Feature {
     PLAYERS("Gracze online", Items.PLAYER_HEAD),
     EFFECTS("Efekty", Items.POTION),
     WAYPOINT("Znacznik", Items.COMPASS),
+    PACKS("Texturepacki", Items.PAINTING),
     ZOOM("Zoom (klawisz C)", Items.SPYGLASS),
     FREELOOK("Kamera 360 (F5)", Items.ENDER_EYE),
     C_GOLDEN_APPLE("Refile", Items.GOLDEN_APPLE, mc -> "" + mc.player.getInventory().countItem(Items.GOLDEN_APPLE)),
