@@ -5,6 +5,8 @@ import java.time.format.DateTimeFormatter;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
@@ -73,9 +75,15 @@ public final class Hud {
         }
         if (Feature.EFFECTS.active()) {
             for (var e : player.getActiveEffects()) {
-                put(g, Items.POTION, e.getEffect().value().getDisplayName().getString()
-                        + (e.isInfiniteDuration() ? "" : " " + e.getDuration() / 20 + "s"));
+                if (cy > g.guiHeight() - 60) { cy = 4; cx += 92; }
+                g.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(e.getEffect()), cx, cy, 16, 16);
+                int sec = e.getDuration() / 20;
+                line(g, e.isInfiniteDuration() ? "∞" : String.format("%d:%02d", sec / 60, sec % 60), cx + 19, cy + 4);
+                cy += 18;
             }
+        }
+        for (Feature f : Feature.values()) {
+            if (f.value != null && f.active()) put(g, f.icon, f.value.apply(mc));
         }
         if (Feature.HAND.active()) {
             ItemStack s = player.getMainHandItem();
@@ -120,9 +128,13 @@ public final class Hud {
 
     /** Ikona, nazwa i odległość w kierunku zapisanego miejsca, widoczne także zza bloków. */
     private static void waypoint(GuiGraphics g, float partial) {
-        Minecraft mc = Minecraft.getInstance();
-        Waypoint p = Waypoint.get();
-        if (p == null || !p.dimension.equals(mc.level.dimension().toString())) return;
+        String dim = Minecraft.getInstance().level.dimension().toString();
+        for (Waypoint p : Waypoint.all()) {
+            if (p.dimension.equals(dim)) marker(g, p, partial);
+        }
+    }
+
+    private static void marker(GuiGraphics g, Waypoint p, float partial) {        Minecraft mc = Minecraft.getInstance();
         var d = new Vec3(p.x + 0.5, p.y + 1.0, p.z + 0.5).subtract(mc.player.getEyePosition(partial));
         var forward = mc.player.getViewVector(partial);
         double yaw = Math.toRadians(mc.player.getViewYRot(partial));

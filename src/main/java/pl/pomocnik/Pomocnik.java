@@ -13,6 +13,25 @@ import org.lwjgl.glfw.GLFW;
 
 public class Pomocnik implements ClientModInitializer {
     private boolean comboWasDown;
+    private Integer oldFov;
+    public static float lookYaw, lookPitch;
+
+    public static boolean freelook() {
+        return Feature.FREELOOK.active() && !Minecraft.getInstance().options.getCameraType().isFirstPerson();
+    }
+
+    // zoom w zakresie zwykłego suwaka FOV (najmniej 30)
+    private void zoom(Minecraft mc) {
+        boolean held = Feature.ZOOM.enabled && mc.screen == null
+                && InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_C);
+        if (held && oldFov == null) {
+            oldFov = mc.options.fov().get();
+            mc.options.fov().set(30);
+        } else if (!held && oldFov != null) {
+            mc.options.fov().set(oldFov);
+            oldFov = null;
+        }
+    }
     private Double oldGamma;
 
     @Override
@@ -37,6 +56,8 @@ public class Pomocnik implements ClientModInitializer {
         comboWasDown = combo;
         nightVision(mc);
         brightness(mc);
+        zoom(mc);
+        if (!freelook()) lookYaw = lookPitch = 0;
     }
 
     // zwykły suwak jasności z ustawień gry, najwyżej 100%

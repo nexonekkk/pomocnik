@@ -15,9 +15,8 @@ public class WaypointScreen extends Screen {
 
     @Override
     protected void init() {
-        Waypoint old = Waypoint.get();
-        String typed = name != null ? name.getValue() : old != null ? old.name : "Dom";
-        if (name == null && old != null) icon = old.icon;
+
+        String typed = name != null ? name.getValue() : "Dom";
         name = new EditBox(font, width / 2 - 80, 50, 160, 20, Component.literal("Nazwa"));
         name.setMaxLength(20);
         name.setValue(typed);
@@ -27,14 +26,19 @@ public class WaypointScreen extends Screen {
             addRenderableWidget(Button.builder(Component.empty(), b -> icon = n)
                     .bounds(width / 2 - 95 + i * 24, 90, 22, 22).build());
         }
-        addRenderableWidget(Button.builder(Component.literal("Zapisz w tym miejscu"), b -> {
+        addRenderableWidget(Button.builder(Component.literal("Dodaj w tym miejscu"), b -> {
             Waypoint.save(name.getValue().strip(), icon);
             onClose();
         }).bounds(width / 2 - 80, 130, 160, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Usuń znacznik"), b -> {
-            Waypoint.remove();
-            onClose();
-        }).bounds(width / 2 - 80, 154, 160, 20).build());
+        int n = 0;
+        for (Waypoint w : Waypoint.all()) {
+            if (n == 8) break;
+            addRenderableWidget(Button.builder(Component.literal("✖ " + w.name), b -> {
+                Waypoint.remove(w.key);
+                rebuildWidgets();
+            }).bounds(width / 2 - 154 + (n % 4) * 78, 156 + (n / 4) * 22, 74, 20).build());
+            n++;
+        }
     }
 
     @Override

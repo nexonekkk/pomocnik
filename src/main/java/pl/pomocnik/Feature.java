@@ -1,5 +1,8 @@
 package pl.pomocnik;
 
+import java.util.function.Function;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -28,8 +31,34 @@ public enum Feature {
     TOTEMS("Totemy", Items.TOTEM_OF_UNDYING),
     PLAYERS("Gracze online", Items.PLAYER_HEAD),
     EFFECTS("Efekty", Items.POTION),
-    WAYPOINT("Znacznik", Items.COMPASS);
+    WAYPOINT("Znacznik", Items.COMPASS),
+    ZOOM("Zoom (klawisz C)", Items.SPYGLASS),
+    FREELOOK("Kamera 360 (F5)", Items.ENDER_EYE),
+    C_GOLDEN_APPLE("Refile", Items.GOLDEN_APPLE, mc -> "" + mc.player.getInventory().countItem(Items.GOLDEN_APPLE)),
+    C_ENCHANTED_GOLDEN_APPLE("Koxy", Items.ENCHANTED_GOLDEN_APPLE, mc -> "" + mc.player.getInventory().countItem(Items.ENCHANTED_GOLDEN_APPLE)),
+    C_ENDER_PEARL("Perły", Items.ENDER_PEARL, mc -> "" + mc.player.getInventory().countItem(Items.ENDER_PEARL)),
+    C_COBWEB("Pajęczyny", Items.COBWEB, mc -> "" + mc.player.getInventory().countItem(Items.COBWEB)),
+    C_END_CRYSTAL("Kryształy", Items.END_CRYSTAL, mc -> "" + mc.player.getInventory().countItem(Items.END_CRYSTAL)),
+    C_OBSIDIAN("Obsydian", Items.OBSIDIAN, mc -> "" + mc.player.getInventory().countItem(Items.OBSIDIAN)),
+    C_FIREWORK_ROCKET("Rakiety", Items.FIREWORK_ROCKET, mc -> "" + mc.player.getInventory().countItem(Items.FIREWORK_ROCKET)),
+    C_EXPERIENCE_BOTTLE("Butelki XP", Items.EXPERIENCE_BOTTLE, mc -> "" + mc.player.getInventory().countItem(Items.EXPERIENCE_BOTTLE)),
+    C_COBBLESTONE("Bruk", Items.COBBLESTONE, mc -> "" + mc.player.getInventory().countItem(Items.COBBLESTONE)),
+    C_IRON_INGOT("Żelazo", Items.IRON_INGOT, mc -> "" + mc.player.getInventory().countItem(Items.IRON_INGOT)),
+    C_GOLD_INGOT("Złoto", Items.GOLD_INGOT, mc -> "" + mc.player.getInventory().countItem(Items.GOLD_INGOT)),
+    C_DIAMOND("Diamenty", Items.DIAMOND, mc -> "" + mc.player.getInventory().countItem(Items.DIAMOND)),
+    C_EMERALD("Szmaragdy", Items.EMERALD, mc -> "" + mc.player.getInventory().countItem(Items.EMERALD)),
+    C_COAL("Węgiel", Items.COAL, mc -> "" + mc.player.getInventory().countItem(Items.COAL)),
+    C_NETHERITE_INGOT("Netheryt", Items.NETHERITE_INGOT, mc -> "" + mc.player.getInventory().countItem(Items.NETHERITE_INGOT)),
+    HEALTH("Moje życie", Items.APPLE, mc -> "" + ((int) Math.ceil(mc.player.getHealth()))),
+    DEFENSE("Punkty zbroi", Items.SHIELD, mc -> "" + (mc.player.getArmorValue())),
+    AIR("Powietrze", Items.PUFFERFISH, mc -> "" + (Math.max(0, mc.player.getAirSupply() / 20))),
+    SATURATION("Nasycenie", Items.BREAD, mc -> "" + ((int) mc.player.getFoodData().getSaturationLevel())),
+    YAW("Obrót", Items.RECOVERY_COMPASS, mc -> "" + ((int) Mth.wrapDegrees(mc.player.getYRot()))),
+    PITCH("Nachylenie", Items.SPECTRAL_ARROW, mc -> "" + ((int) mc.player.getXRot())),
+    CHUNK("Chunk", Items.GRASS_BLOCK, mc -> "" + ((mc.player.blockPosition().getX() >> 4) + " " + (mc.player.blockPosition().getZ() >> 4))),
+    MEMORY("Pamięć RAM", Items.COMPARATOR, mc -> "" + ((Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / 1048576 + " MB"));
 
+    public Function<Minecraft, String> value;
     public final String label;
     public final Item icon;
     public boolean enabled;
@@ -39,7 +68,12 @@ public enum Feature {
         this.icon = icon;
     }
 
+    Feature(String label, Item icon, Function<Minecraft, String> value) {
+        this(label, icon);
+        this.value = value;
+    }
+
     // noktowizor daje przewagę, więc tylko we własnym świecie
-    public boolean allowed() { return this != NIGHT_VISION || Pomocnik.ownWorld(); }
+    public boolean allowed() { return (this != NIGHT_VISION && this != FREELOOK) || Pomocnik.ownWorld(); }
     public boolean active() { return enabled && allowed(); }
 }

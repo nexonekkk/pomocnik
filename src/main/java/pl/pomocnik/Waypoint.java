@@ -3,7 +3,7 @@ package pl.pomocnik;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
-import java.util.Properties;
+import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -38,30 +38,38 @@ public final class Waypoint {
         return mc.getCurrentServer() != null ? "serwer:" + mc.getCurrentServer().ip : "inne";
     }
 
-    public static Waypoint get() {
-        String v = data().getProperty(world());
-        if (v == null) return null;
-        String[] p = v.split(";", 6);
-        Waypoint w = new Waypoint();
-        w.x = Integer.parseInt(p[0]);
-        w.y = Integer.parseInt(p[1]);
-        w.z = Integer.parseInt(p[2]);
-        w.icon = Integer.parseInt(p[3]);
-        w.dimension = p[4];
-        w.name = p[5];
-        return w;
+    public String key;
+
+    public static List<Waypoint> all() {
+        List<Waypoint> list = new ArrayList<>();
+        String world = world();
+        for (String key : data().stringPropertyNames()) {
+            if (!key.equals(world) && !key.startsWith(world + "#")) continue;
+            String[] p = data().getProperty(key).split(";", 6);
+            Waypoint w = new Waypoint();
+            w.key = key;
+            w.x = Integer.parseInt(p[0]);
+            w.y = Integer.parseInt(p[1]);
+            w.z = Integer.parseInt(p[2]);
+            w.icon = Integer.parseInt(p[3]);
+            w.dimension = p[4];
+            w.name = p[5];
+            list.add(w);
+        }
+        list.sort(Comparator.comparing(w -> w.key));
+        return list;
     }
 
     public static void save(String name, int icon) {
         Minecraft mc = Minecraft.getInstance();
         var p = mc.player.blockPosition();
-        data().setProperty(world(), p.getX() + ";" + p.getY() + ";" + p.getZ() + ";" + icon
+        data().setProperty(world() + "#" + System.currentTimeMillis(), p.getX() + ";" + p.getY() + ";" + p.getZ() + ";" + icon
                 + ";" + mc.level.dimension() + ";" + name);
         write();
     }
 
-    public static void remove() {
-        data().remove(world());
+    public static void remove(String key) {
+        data().remove(key);
         write();
     }
 
